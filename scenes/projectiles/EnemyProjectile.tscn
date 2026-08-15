@@ -1,0 +1,29 @@
+[gd_scene load_steps=3 format=3 uid="uid://neonenemyproj001"]
+
+[ext_resource type="Script" path="res://scripts/projectiles/EnemyProjectile.gd" id="1_ep"]
+
+[sub_resource type="RectangleShape2D" id="Hit"]
+size = Vector2(14, 22)
+
+[node name="EnemyProjectile" type="Area2D"]
+z_index = 20
+collision_layer = 16
+collision_mask = 1
+monitoring = false
+monitorable = true
+script = ExtResource("1_ep")
+
+[node name="Glow" type="Polygon2D" parent="."]
+color = Color(1, 0.15, 0.25, 0.45)
+polygon = PackedVector2Array(-10, -14, 10, -14, 8, 16, -8, 16)
+
+[node name="Visual" type="Polygon2D" parent="."]
+color = Color(1.4, 0.45, 0.55, 1)
+polygon = PackedVector2Array(-5, -12, 5, -12, 4, 14, 0, 18, -4, 14)
+
+[node name="Tip" type="Polygon2D" parent="."]
+color = Color(1.6, 1, 0.4, 1)
+polygon = PackedVector2Array(-3, 10, 3, 10, 0, 18)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Hit")

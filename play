@@ -1,0 +1,154 @@
+#!/bin/bash
+#
+# Quick launcher for Nebulon Strike.
+# Usage:
+#   ./play           # Run the game
+#   ./play --clean   # Clean Godot cache first, then run
+#   ./play --linux   # Force the Linux/WSLg binary (default on WSL is Windows Godot)
+#   ./play --help
+#
+# On WSL, prefer native Windows Godot so the game uses the same Vulkan/vsync
+# path as the exported .exe. Linux Godot through WSLg cannot set vsync and
+# hitches the Windows cursor. Headless checks stay on ./check.sh.
+#
+
+set -e
+
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+[ -f "$PROJECT_DIR/local.env" ] && . "$PROJECT_DIR/local.env"
+LINUX_GODOT="${GODOT_PATH:-$PROJECT_DIR/../godot/Godot_v4.6.3-stable_linux.x86_64}"
+WIN_GODOT_DIR="${GODOT_DIR:-$PROJECT_DIR/../godot}"
+
+# Colors
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+RED='\033[0;31m'
+NC='\033[0m'
+
+print_info() { echo -e "${YELLOW}[play]${NC} $1"; }
+print_success() { echo -e "${GREEN}[play]${NC} $1"; }
+print_error() { echo -e "${RED}[play]${NC} $1"; }
+
+is_wsl() {
+    [ -n "${WSL_DISTRO_NAME:-}" ] || [ -n "${WSL_INTEROP:-}" ] \
+        || grep -qi microsoft /proc/version 2>/dev/null
+}
+
+find_windows_godot() {
+    local c
+    local candidates=(
+        "${GODOT_WIN_PATH:-}"
+        "$WIN_GODOT_DIR/Godot_v4.6.3-stable_win64_console.exe"
+        "$WIN_GODOT_DIR/Godot_v4.6.3-stable_win64.exe"
+        "$PROJECT_DIR/../godot/Godot_v4.6.3-stable_win64_console.exe"
+        "$PROJECT_DIR/../godot/Godot_v4.6.3-stable_win64.exe"
+    )
+    if [ -d /mnt/c/Users ]; then
+        local u
+        for u in /mnt/c/Users/*; do
+            [ -d "$u" ] || continue
+            candidates+=(
+                "$u/OneDrive/Desktop/Godot_v4.6.3-stable_win64.exe"
+                "$u/Desktop/Godot_v4.6.3-stable_win64.exe"
+                "$u/Downloads/Godot_v4.6.3-stable_win64.exe"
+                "$u/AppData/Local/NebulonStrike/bin/Godot_v4.6.3-stable_win64.exe"
+            )
+        done
+    fi
+    for c in "${candidates[@]}"; do
+        [ -n "$c" ] && [ -f "$c" ] || continue
+        printf '%s\n' "$c"
+        return 0
+    done
+    return 1
+}
+
+CLEAN_CACHE=false
+FORCE_LINUX=false
+GODOT_ARGS=()
+
+for arg in "$@"; do
+    case $arg in
+        --clean)
+            CLEAN_CACHE=true
+            ;;
+        --linux)
+            FORCE_LINUX=true
+            ;;
+        --help|-h)
+            echo "Usage: ./play [--clean] [--linux]"
+            echo ""
+            echo "  ./play          Start the game"
+            echo "  ./play --clean  Clean Godot cache first, then start"
+            echo "  ./play --linux  Force Linux Godot (WSLg) instead of Windows Godot"
+            echo "  ./play --help   Show this help"
+            echo ""
+            echo "On WSL, ./play launches native Windows Godot so graphics match the .exe."
+            exit 0
+            ;;
+        *)
+            GODOT_ARGS+=("$arg")
+            ;;
+    esac
+done
+
+# Optional cache clean
+if [ "$CLEAN_CACHE" = true ]; then
+    print_info "Cleaning cache..."
+    rm -rf "$PROJECT_DIR/.godot"
+    print_success "Cache cleaned"
+fi
+
+USE_WINDOWS=false
+GODOT_BIN=""
+PROJECT_ARG="$PROJECT_DIR"
+AUDIO_ARGS=()
+
+if [ "$FORCE_LINUX" = false ] && is_wsl; then
+    if WIN_BIN="$(find_windows_godot)"; then
+        USE_WINDOWS=true
+        GODOT_BIN="$WIN_BIN"
+        PROJECT_ARG="$(wslpath -w "$PROJECT_DIR")"
+    fi
+fi
+
+if [ "$USE_WINDOWS" = false ]; then
+    GODOT_BIN="$LINUX_GODOT"
+    if [ ! -f "$GODOT_BIN" ]; then
+        print_error "Godot binary not found at: $GODOT_BIN"
+        echo "Please update GODOT_PATH, or install Windows Godot next to the Linux binary."
+        exit 1
+    fi
+    chmod +x "$GODOT_BIN" 2>/dev/null || true
+    if is_wsl; then
+        # Linux Godot on WSLg: PulseAudio reaches Windows speakers.
+        AUDIO_ARGS+=(--audio-driver PulseAudio)
+        if [ "$FORCE_LINUX" = true ]; then
+            print_info "WSL — Linux Godot (--linux). Expect no vsync / possible cursor hitch."
+        else
+            print_info "WSL — Windows Godot not found; falling back to Linux/WSLg"
+        fi
+    fi
+fi
+
+# Rewrite game log each run so agents can inspect the previous play for errors.
+# Covered by *.log in .gitignore.
+LOG_FILE="$PROJECT_DIR/game.log"
+: > "$LOG_FILE"
+
+print_info "Launching game..."
+echo "Godot: $GODOT_BIN"
+echo "Project: $PROJECT_ARG"
+echo "Log: $LOG_FILE (rewritten each run)"
+if [ "$USE_WINDOWS" = true ]; then
+    print_info "WSL — native Windows Godot (same graphics path as the .exe)"
+fi
+echo ""
+
+# Full session transcript (stdout + stderr, including engine ERROR lines).
+# Rewritten each launch; terminal stays live via tee.
+set +e
+set -o pipefail
+"$GODOT_BIN" --path "$PROJECT_ARG" "${AUDIO_ARGS[@]}" "${GODOT_ARGS[@]}" 2>&1 | tee "$LOG_FILE"
+exit_code=${PIPESTATUS[0]}
+exit "$exit_code"

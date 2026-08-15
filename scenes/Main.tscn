@@ -1,0 +1,268 @@
+[gd_scene load_steps=8 format=3 uid="uid://neonmain001"]
+
+[ext_resource type="Script" path="res://scripts/Main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/systems/NeonBackground.gd" id="2_bg"]
+[ext_resource type="Script" path="res://scripts/systems/LevelRunner.gd" id="3_level"]
+[ext_resource type="PackedScene" path="res://scenes/player/Player.tscn" id="4_player"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/BasicEnemy.tscn" id="5_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/Boss.tscn" id="6_boss"]
+[ext_resource type="PackedScene" path="res://scenes/powerups/PowerupGate.tscn" id="7_portal"]
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_main")
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="Background" type="Node2D" parent="World"]
+script = ExtResource("2_bg")
+
+[node name="Player" parent="World" instance=ExtResource("4_player")]
+position = Vector2(0, 290)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(0, 20)
+zoom = Vector2(0.95, 0.95)
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+
+[node name="LevelRunner" type="Node" parent="."]
+script = ExtResource("3_level")
+enemy_scene = ExtResource("5_enemy")
+boss_scene = ExtResource("6_boss")
+portal_scene = ExtResource("7_portal")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="HUD" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HealthLabel" type="Label" parent="UI/HUD"]
+layout_mode = 1
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 220.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(0.55, 1, 0.85, 1)
+theme_override_colors/font_outline_color = Color(0, 0.05, 0.1, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 22
+text = "HP 100 / 100"
+
+[node name="WaveLabel" type="Label" parent="UI/HUD"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -160.0
+offset_top = 16.0
+offset_right = 160.0
+offset_bottom = 48.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.7, 0.9, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0.05, 0.1, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 20
+text = "WAVE"
+horizontal_alignment = 1
+
+[node name="ScoreLabel" type="Label" parent="UI/HUD"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -200.0
+offset_top = 16.0
+offset_right = -20.0
+offset_bottom = 48.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(1, 0.9, 0.45, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.05, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 20
+text = "SCORE 0000"
+horizontal_alignment = 2
+
+[node name="SectorLabel" type="Label" parent="UI/HUD"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -200.0
+offset_top = 48.0
+offset_right = -20.0
+offset_bottom = 66.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(0.7, 0.95, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0.05, 0.1, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 14
+text = ""
+horizontal_alignment = 2
+
+[node name="DiffLabel" type="Label" parent="UI/HUD"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -200.0
+offset_top = 66.0
+offset_right = -20.0
+offset_bottom = 84.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(1, 0.85, 0.55, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.05, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 14
+text = ""
+horizontal_alignment = 2
+
+[node name="BannerLabel" type="Label" parent="UI/HUD"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -40.0
+offset_right = 280.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.55, 0.95, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.05, 0.12, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 42
+text = "NEBULON STRIKE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Menu" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="UI/Menu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.02, 0.05, 0.72)
+
+[node name="VBox" type="VBoxContainer" parent="UI/Menu"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -160.0
+offset_top = -280.0
+offset_right = 160.0
+offset_bottom = 280.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Title" type="Label" parent="UI/Menu/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.95, 1.1, 1)
+theme_override_colors/font_outline_color = Color(0.7, 0.15, 0.85, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 26
+text = "NEBULON STRIKE"
+horizontal_alignment = 1
+
+[node name="StartButton" type="Button" parent="UI/Menu/VBox"]
+custom_minimum_size = Vector2(280, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 18
+text = "PLAY  ·  MAP"
+
+[node name="EndScreen" type="Control" parent="UI"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="UI/EndScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.02, 0.05, 0.78)
+
+[node name="VBox" type="VBoxContainer" parent="UI/EndScreen"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -140.0
+offset_right = 200.0
+offset_bottom = 160.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Title" type="Label" parent="UI/EndScreen/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 1, 0.75, 1)
+theme_override_colors/font_outline_color = Color(0, 0.05, 0.05, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 40
+text = "SECTOR CLEAR"
+horizontal_alignment = 1
+
+[node name="Stats" type="Label" parent="UI/EndScreen/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "Score: 0"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="UI/EndScreen/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.7, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+text = "Press R or click MENU"
+horizontal_alignment = 1
+
+[node name="RetryButton" type="Button" parent="UI/EndScreen/VBox"]
+custom_minimum_size = Vector2(180, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 18
+text = "RETRY"
+
+[node name="MenuButton" type="Button" parent="UI/EndScreen/VBox"]
+custom_minimum_size = Vector2(180, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 16
+text = "MENU"
+
+[connection signal="pressed" from="UI/Menu/VBox/StartButton" to="." method="_on_start_pressed"]
+[connection signal="pressed" from="UI/EndScreen/VBox/RetryButton" to="." method="_on_retry_from_end"]
+[connection signal="pressed" from="UI/EndScreen/VBox/MenuButton" to="." method="_on_menu_from_end"]

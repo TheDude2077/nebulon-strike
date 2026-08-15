@@ -1,0 +1,87 @@
+[gd_scene load_steps=3 format=3 uid="uid://neonboss001"]
+
+[ext_resource type="Script" path="res://scripts/enemies/Boss.gd" id="1_boss"]
+
+[sub_resource type="RectangleShape2D" id="BossShape"]
+size = Vector2(64, 54)
+
+[node name="Boss" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_boss")
+speed = 55.0
+health = 240.0
+damage_to_player = 28.0
+shot_damage = 14.0
+shot_speed = 240.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("BossShape")
+
+[node name="Aura" type="Polygon2D" parent="."]
+color = Color(1.1, 0.12, 0.28, 0.2)
+polygon = PackedVector2Array(0, 40, 42, 16, 38, -26, 14, -40, -14, -40, -38, -26, -42, 16)
+
+[node name="Visual" type="Polygon2D" parent="."]
+color = Color(0.92, 0.16, 0.3, 1)
+polygon = PackedVector2Array(0, 28, 32, 12, 28, -20, 12, -30, -12, -30, -28, -20, -32, 12)
+
+[node name="Plate" type="Polygon2D" parent="Visual"]
+color = Color(0.28, 0.04, 0.08, 1)
+polygon = PackedVector2Array(-16, -2, 16, -2, 14, 16, -14, 16)
+
+[node name="Core" type="Polygon2D" parent="Visual"]
+color = Color(1.55, 0.7, 0.2, 1)
+polygon = PackedVector2Array(0, 12, 14, 0, 10, -16, 0, -20, -10, -16, -14, 0)
+
+[node name="CoreShine" type="Polygon2D" parent="Visual"]
+color = Color(1.8, 1.2, 0.45, 0.55)
+polygon = PackedVector2Array(-3, -8, 4, -10, 2, -2, -2, 0)
+
+[node name="HornL" type="Polygon2D" parent="Visual"]
+color = Color(1.1, 0.32, 0.15, 1)
+polygon = PackedVector2Array(-18, -22, -34, -42, -10, -26)
+
+[node name="HornR" type="Polygon2D" parent="Visual"]
+color = Color(1.1, 0.32, 0.15, 1)
+polygon = PackedVector2Array(18, -22, 34, -42, 10, -26)
+
+[node name="WingL" type="Polygon2D" parent="Visual"]
+color = Color(0.55, 0.08, 0.15, 0.9)
+polygon = PackedVector2Array(-28, 0, -48, 18, -26, 16)
+
+[node name="WingR" type="Polygon2D" parent="Visual"]
+color = Color(0.55, 0.08, 0.15, 0.9)
+polygon = PackedVector2Array(28, 0, 48, 18, 26, 16)
+
+[node name="CannonL" type="Polygon2D" parent="Visual"]
+color = Color(0.65, 0.12, 0.18, 1)
+polygon = PackedVector2Array(-24, 8, -16, 8, -14, 24, -26, 24)
+
+[node name="CannonR" type="Polygon2D" parent="Visual"]
+color = Color(0.65, 0.12, 0.18, 1)
+polygon = PackedVector2Array(16, 8, 24, 8, 26, 24, 14, 24)
+
+[node name="NameLabel" type="Label" parent="."]
+offset_left = -70.0
+offset_top = -86.0
+offset_right = 70.0
+offset_bottom = -66.0
+theme_override_colors/font_color = Color(1, 0.55, 0.35, 1)
+theme_override_colors/font_outline_color = Color(0.12, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 15
+text = "OVERSEER  P1"
+horizontal_alignment = 1
+
+[node name="HPLabel" type="Label" parent="."]
+offset_left = -30.0
+offset_top = -54.0
+offset_right = 30.0
+offset_bottom = -34.0
+theme_override_colors/font_color = Color(1, 0.92, 0.88, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+text = "240"
+horizontal_alignment = 1

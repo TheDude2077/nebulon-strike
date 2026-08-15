@@ -1,0 +1,61 @@
+[gd_scene load_steps=3 format=3 uid="uid://neonenemy001"]
+
+[ext_resource type="Script" path="res://scripts/enemies/BasicEnemy.gd" id="1_enemy"]
+
+[sub_resource type="RectangleShape2D" id="EnemyShape"]
+size = Vector2(44, 48)
+
+[node name="BasicEnemy" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_enemy")
+speed = 95.0
+health = 16.0
+damage_to_player = 18.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("EnemyShape")
+
+[node name="Glow" type="Polygon2D" parent="."]
+color = Color(1, 0.12, 0.22, 0.24)
+polygon = PackedVector2Array(0, 20, 18, 7, 16, -14, 0, -24, -16, -14, -18, 7)
+
+[node name="Visual" type="Polygon2D" parent="."]
+color = Color(0.98, 0.22, 0.36, 1)
+polygon = PackedVector2Array(0, 14, 14, 5, 12, -10, 0, -18, -12, -10, -14, 5)
+
+[node name="Armor" type="Polygon2D" parent="Visual"]
+color = Color(0.4, 0.06, 0.1, 1)
+polygon = PackedVector2Array(-8, -1, 8, -1, 7, 9, -7, 9)
+
+[node name="Ridge" type="Polygon2D" parent="Visual"]
+color = Color(1.15, 0.4, 0.25, 0.85)
+polygon = PackedVector2Array(-3, -12, 3, -12, 2, -4, -2, -4)
+
+[node name="Eye" type="Polygon2D" parent="Visual"]
+color = Color(1.45, 1.05, 0.3, 1)
+polygon = PackedVector2Array(-4.5, -7, 4.5, -7, 4, 1, -4, 1)
+
+[node name="EyeCore" type="Polygon2D" parent="Visual"]
+color = Color(1.7, 0.4, 0.2, 1)
+polygon = PackedVector2Array(-1.5, -5, 1.5, -5, 1.2, -1, -1.2, -1)
+
+[node name="SpikeL" type="Polygon2D" parent="Visual"]
+color = Color(0.85, 0.15, 0.2, 1)
+polygon = PackedVector2Array(-12, -4, -20, -14, -8, -8)
+
+[node name="SpikeR" type="Polygon2D" parent="Visual"]
+color = Color(0.85, 0.15, 0.2, 1)
+polygon = PackedVector2Array(12, -4, 20, -14, 8, -8)
+
+[node name="HPLabel" type="Label" parent="."]
+offset_left = -16.0
+offset_top = -40.0
+offset_right = 16.0
+offset_bottom = -24.0
+theme_override_colors/font_color = Color(1, 0.88, 0.88, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 11
+text = "16"
+horizontal_alignment = 1

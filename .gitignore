@@ -1,0 +1,57 @@
+# Godot 4+ specific
+.godot/
+*.import
+export.cfg
+*.tmp
+
+# Godot 3 (legacy)
+.import/
+export.cfg
+
+# Mono / C# (if we ever use it)
+.mono/
+*.csproj
+*.sln
+*.userprefs
+*.user
+*.suo
+*.cache
+
+# Exported binaries / builds
+build/
+export/
+*.exe
+*.x86_64
+*.app
+*.zip
+*.pck
+*.apk
+*.aab
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Large binary assets (use Git LFS or separate storage if needed)
+# *.png
+# *.jpg
+# *.ogg
+# *.wav
+
+# Brainstorm companion session files
+.superpowers/
+
+# Temporary
+tmp/
+*.log
+*.bak
+
+# Local machine settings (Godot paths, personal overrides)
+local.env

@@ -1,0 +1,87 @@
+[gd_scene load_steps=5 format=3 uid="uid://neonplayer001"]
+
+[ext_resource type="Script" path="res://scripts/player/Player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/player/Weapon.gd" id="2_weapon"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/Projectile.tscn" id="3_proj"]
+
+[sub_resource type="RectangleShape2D" id="PlayerShape"]
+size = Vector2(30, 26)
+
+[node name="Player" type="CharacterBody2D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_player")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("PlayerShape")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="OuterGlow" type="Polygon2D" parent="Visual"]
+color = Color(0.15, 0.55, 1.2, 0.16)
+polygon = PackedVector2Array(0, -28, 22, -2, 18, 20, -18, 20, -22, -2)
+
+[node name="Glow" type="Polygon2D" parent="Visual"]
+color = Color(0.25, 0.8, 1.4, 0.28)
+polygon = PackedVector2Array(0, -24, 18, -2, 14, 16, -14, 16, -18, -2)
+
+[node name="Body" type="Polygon2D" parent="Visual"]
+color = Color(0.2, 0.82, 1.15, 1)
+polygon = PackedVector2Array(0, -20, 14, -5, 12, 12, 5, 16, -5, 16, -12, 12, -14, -5)
+
+[node name="BodyShade" type="Polygon2D" parent="Visual"]
+color = Color(0.08, 0.35, 0.65, 0.55)
+polygon = PackedVector2Array(-8, 0, 8, 0, 6, 14, -6, 14)
+
+[node name="WingL" type="Polygon2D" parent="Visual"]
+color = Color(0.1, 0.38, 0.95, 1)
+polygon = PackedVector2Array(-12, -2, -28, 10, -12, 12)
+
+[node name="WingR" type="Polygon2D" parent="Visual"]
+color = Color(0.1, 0.38, 0.95, 1)
+polygon = PackedVector2Array(12, -2, 28, 10, 12, 12)
+
+[node name="WingTipL" type="Polygon2D" parent="Visual"]
+color = Color(1.15, 0.3, 0.95, 0.95)
+polygon = PackedVector2Array(-24, 8, -32, 12, -22, 13)
+
+[node name="WingTipR" type="Polygon2D" parent="Visual"]
+color = Color(1.15, 0.3, 0.95, 0.95)
+polygon = PackedVector2Array(24, 8, 32, 12, 22, 13)
+
+[node name="Cockpit" type="Polygon2D" parent="Visual"]
+color = Color(0.85, 1.5, 1.85, 1)
+polygon = PackedVector2Array(-4.5, -12, 4.5, -12, 4, 2, -4, 2)
+
+[node name="CockpitShine" type="Polygon2D" parent="Visual"]
+color = Color(1.4, 1.8, 2.2, 0.55)
+polygon = PackedVector2Array(-2.5, -10, 1.5, -10, 1, -4, -2, -4)
+
+[node name="Stripe" type="Polygon2D" parent="Visual"]
+color = Color(1.15, 0.3, 0.95, 1)
+polygon = PackedVector2Array(-2, 4, 2, 4, 1.5, 13, -1.5, 13)
+
+[node name="Nose" type="Polygon2D" parent="Visual"]
+color = Color(0.55, 1.4, 1.7, 1)
+polygon = PackedVector2Array(0, -20, 4, -12, -4, -12)
+
+[node name="ThrusterLeft" type="Polygon2D" parent="Visual"]
+position = Vector2(-6, 14)
+color = Color(1.15, 0.6, 0.12, 1)
+polygon = PackedVector2Array(-3.5, 0, 3.5, 0, 0, 13)
+
+[node name="ThrusterRight" type="Polygon2D" parent="Visual"]
+position = Vector2(6, 14)
+color = Color(1.15, 0.6, 0.12, 1)
+polygon = PackedVector2Array(-3.5, 0, 3.5, 0, 0, 13)
+
+[node name="Weapon" type="Node2D" parent="."]
+script = ExtResource("2_weapon")
+projectile_scene = ExtResource("3_proj")
+
+[node name="Muzzle" type="Node2D" parent="Weapon"]
+position = Vector2(0, -22)
+
+[node name="FireTimer" type="Timer" parent="Weapon"]
+wait_time = 0.42
+autostart = true
