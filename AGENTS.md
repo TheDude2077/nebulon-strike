@@ -70,8 +70,11 @@
 - Perfect loops: build seamless by construction (integer-period tones + wrapped one-shots). No end crossfade / fade-out — Godot `loop_mode` tiles the file forever
 - Hurt SFX must stay audible over music (peak ~0.5, volume ~−7 dB). Do not install ultra-quiet “muffled” samples without a volume boost
 
-## Workflow
-- Prefer small commits on `master` after meaningful changes so progress is tracked in history
+## Workflow (git + GitHub)
+- Remote: `origin` = github.com/TheDude2077/nebulon-strike — `master` is the shipping branch and stays export-ready (`./export.sh` green)
+- Small changes (bugfix, balance, audio pick, docs): commit straight on `master`, then `git push`
+- Bigger/riskier work: short-lived branch off `master` (`git switch -c feat/my-slug`), commit there, `git push -u origin feat/my-slug`; when done merge back — `git switch master && git merge --no-ff feat/my-slug && git push` — then delete the branch (`git branch -d feat/my-slug && git push origin --delete feat/my-slug`)
+- PRs are optional (no CI / no required checks) — a local merge to `master` + push is enough; run `./check.sh` before merging as the pre-merge gate
 - When a task batch is done (bugfix, audio pick, balance, feature): **git commit** with a clear message covering what landed; do not leave large uncommitted piles sitting around
 - Keep `Main.gd` orchestration-only; content in LevelRunner + entity scenes
 - New sectors: copy a `_build_level_0N` skeleton, swap `WaveCatalog.kit(N)`, compose patterns, check `[WaveBudget]` lines for pressure/HP-shots
