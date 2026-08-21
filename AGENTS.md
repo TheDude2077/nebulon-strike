@@ -3,7 +3,7 @@
 ## Campaign status (agents)
 - **Shipped:** sectors 1–10 + overtime, bosses Overseer → **Omega**
 - **Sprite rules:** top-down orthographic, nose **down** (never 3/4); style like tyrant/harbinger/drone; form must match attacks; **dark hulls bake a neon outline**; shooter hulls have **no gun** (empty socket); turret PNG **circle center = canvas center** (barrel down); **guns never pulse**; large ships are cruisers/forts/tanks (only drone/fast are jets). Sizes are locked — replace a live PNG in place only if it still looks wrong. Full list: `assets/sprites/README.md`
-- **Export:** Windows Desktop only (`./export.sh` → `build/windows/NebulonStrike.exe`); see `docs/EXPORT.md`
+- **Export:** Windows `.exe` + Linux binary (`./export.sh` → `build/windows/NebulonStrike.exe` + `build/linux/NebulonStrike.x86_64`; `./export.sh windows|linux` for one target); see `docs/EXPORT.md`
 - **Do not** implement parked kinds (weaver/seeker/mortar/carrier/armor) or new portal types unless ROADMAP explicitly re-opens them
 - **Ship leftover:** S10 playtest, Windows zip → itch, one clean-PC check — see `ROADMAP.md`
 
@@ -11,7 +11,7 @@
 - **Day-to-day dev:** `./play` or `./play --clean` (on WSL this launches **Windows** Godot — same Vulkan/vsync path as the exported `.exe`. `./play --linux` forces the old WSLg binary)
 - Windows same repo: `play.bat` / `play.bat --clean` (all launchers read the gitignored `local.env`; WSL-path `GODOT_DIR` is auto-converted via `wslpath`)
 - Headless: `./check.sh` or `./check.sh --clean [--timeout N]` (Linux Godot, always)
-- **Release build (Windows .exe only):** `./export.sh` or `export.bat` — needs 4.6.3 export templates; see `docs/EXPORT.md`
+- **Release build (Windows .exe + Linux binary):** `./export.sh` or `export.bat` — needs 4.6.3 export templates; see `docs/EXPORT.md`
 - No web export, no multi-user install scripts — share the exported `.exe`
 - Player saves on Windows: `%APPDATA%\NebulonStrike\` (`user://`)
 - Godot 4.6.3 binaries live in `../godot/` (relative to the repo) — override via `GODOT_PATH` / `GODOT_DIR` or the gitignored `local.env` (see `local.env.example`):

@@ -32,7 +32,8 @@ play.bat --clean
 **Release binary** (no Godot needed for players)
 
 ```bash
-./export.sh     # → build/windows/NebulonStrike.exe
+./export.sh     # → build/windows/NebulonStrike.exe + build/linux/NebulonStrike.x86_64
+./export.sh linux   # Linux binary only (windows for .exe only)
 ```
 
 Godot 4.6.3 expected at `../godot/`:

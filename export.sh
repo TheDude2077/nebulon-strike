@@ -1,10 +1,12 @@
 #!/bin/bash
 #
-# Headless Windows release export for Nebulon Strike (Godot 4.6.3).
+# Headless release export for Nebulon Strike (Godot 4.6.3).
 # Uses export_presets.cfg — no editor UI required.
 #
 # Usage:
-#   ./export.sh              # → build/windows/NebulonStrike.exe
+#   ./export.sh              # → build/windows/NebulonStrike.exe + build/linux/NebulonStrike.x86_64
+#   ./export.sh windows      # Windows .exe only
+#   ./export.sh linux        # Linux binary only
 #   ./export.sh --debug      # debug export (keeps debug menu)
 #   ./export.sh --help
 #
@@ -17,7 +19,6 @@ PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GODOT_PATH="${GODOT_PATH:-$PROJECT_DIR/../godot/Godot_v4.6.3-stable_linux.x86_64}"
 TEMPLATE_DIR="${HOME}/.local/share/godot/export_templates/4.6.3.stable"
 TEMPLATE_VERSION="4.6.3.stable"
-OUT_PATH="build/windows/NebulonStrike.exe"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -33,9 +34,13 @@ EXPORT_FLAG="--export-release"
 
 usage() {
 	cat <<'EOF'
-Usage: ./export.sh [--debug] [--help]
+Usage: ./export.sh [target] [--debug] [--help]
 
-  Windows Desktop → build/windows/NebulonStrike.exe  (default)
+  Targets:
+    (none)    Windows + Linux  (default)
+    windows   Windows Desktop → build/windows/NebulonStrike.exe
+    linux     Linux           → build/linux/NebulonStrike.x86_64
+    all       Same as default
 
   --debug   Use --export-debug (debug menu / OS.is_debug_build true)
   --help    This help
@@ -49,6 +54,8 @@ Templates must be installed for 4.6.3.stable — see docs/EXPORT.md
 EOF
 }
 
+TARGETS=()
+
 while [[ $# -gt 0 ]]; do
 	case "$1" in
 		--debug)
@@ -61,11 +68,19 @@ while [[ $# -gt 0 ]]; do
 			exit 0
 			;;
 		web|html|html5)
-			print_error "Web export was removed. Ship Windows .exe only (./export.sh)."
+			print_error "Web export was removed. Ship Windows .exe / Linux binary only (./export.sh)."
 			exit 1
 			;;
-		windows|all)
-			# Accepted for old muscle memory; Windows is the only target.
+		windows)
+			TARGETS+=("windows")
+			shift
+			;;
+		linux)
+			TARGETS+=("linux")
+			shift
+			;;
+		all)
+			TARGETS=("windows" "linux")
 			shift
 			;;
 		*)
@@ -75,6 +90,10 @@ while [[ $# -gt 0 ]]; do
 			;;
 	esac
 done
+
+if [[ ${#TARGETS[@]} -eq 0 ]]; then
+	TARGETS=("windows" "linux")
+fi
 
 if [[ ! -f "$GODOT_PATH" ]]; then
 	print_error "Godot binary not found: $GODOT_PATH"
@@ -89,9 +108,15 @@ if [[ ! -f "$PROJECT_DIR/export_presets.cfg" ]]; then
 fi
 
 templates_ok() {
-	[[ -d "$TEMPLATE_DIR" ]] || return 1
-	[[ -f "$TEMPLATE_DIR/windows_release_x86_64.exe" || -f "$TEMPLATE_DIR/windows_debug_x86_64.exe" ]] || return 1
-	return 0
+	local platform="$1"
+	case "$platform" in
+		windows)
+			[[ -f "$TEMPLATE_DIR/windows_release_x86_64.exe" || -f "$TEMPLATE_DIR/windows_debug_x86_64.exe" ]]
+			;;
+		linux)
+			[[ -f "$TEMPLATE_DIR/linux_release.x86_64" || -f "$TEMPLATE_DIR/linux_debug.x86_64" ]]
+			;;
+	esac
 }
 
 install_templates() {
@@ -132,18 +157,23 @@ install_templates() {
 	print_success "Templates installed → $TEMPLATE_DIR"
 }
 
-if ! templates_ok; then
-	if ! install_templates; then
-		print_error "Could not install templates at:"
-		echo "  $TEMPLATE_DIR"
-		echo "See docs/EXPORT.md"
+for target in "${TARGETS[@]}"; do
+	if ! templates_ok "$target"; then
+		if ! install_templates; then
+			print_error "Could not install templates at:"
+			echo "  $TEMPLATE_DIR"
+			echo "See docs/EXPORT.md"
+			exit 1
+		fi
+		break # full tpz carries every platform — one install covers all targets
+	fi
+done
+for target in "${TARGETS[@]}"; do
+	if ! templates_ok "$target"; then
+		print_error "Templates for $target incomplete under $TEMPLATE_DIR"
 		exit 1
 	fi
-fi
-if ! templates_ok; then
-	print_error "Templates still incomplete under $TEMPLATE_DIR"
-	exit 1
-fi
+done
 
 MODE_LABEL="release"
 if $DEBUG; then
@@ -153,30 +183,60 @@ fi
 print_info "Godot: $GODOT_PATH"
 print_info "Project: $PROJECT_DIR"
 print_info "Templates: $TEMPLATE_DIR ($TEMPLATE_VERSION)"
-print_info "Target: windows ($MODE_LABEL)"
+print_info "Targets: ${TARGETS[*]} ($MODE_LABEL)"
 echo ""
 
-mkdir -p "$PROJECT_DIR/$(dirname "$OUT_PATH")"
-print_info "Exporting [$MODE_LABEL] preset \"Windows Desktop\" → $OUT_PATH"
-set +e
-"$GODOT_PATH" --headless --path "$PROJECT_DIR" \
-	$EXPORT_FLAG "Windows Desktop" "$PROJECT_DIR/$OUT_PATH"
-code=$?
-set -e
+FAILED=0
+for target in "${TARGETS[@]}"; do
+	case "$target" in
+		windows)
+			PRESET="Windows Desktop"
+			OUT_PATH="build/windows/NebulonStrike.exe"
+			;;
+		linux)
+			PRESET="Linux Desktop"
+			OUT_PATH="build/linux/NebulonStrike.x86_64"
+			;;
+	esac
 
-if [[ $code -ne 0 ]]; then
-	print_error "Export failed (exit $code)"
-	echo "Common causes: missing templates for this Godot build, broken preset path,"
-	echo "or first-time import still needed (open project once in the editor)."
-	exit $code
+	mkdir -p "$PROJECT_DIR/$(dirname "$OUT_PATH")"
+	print_info "Exporting [$MODE_LABEL] preset \"$PRESET\" → $OUT_PATH"
+	set +e
+	"$GODOT_PATH" --headless --path "$PROJECT_DIR" \
+		$EXPORT_FLAG "$PRESET" "$PROJECT_DIR/$OUT_PATH"
+	code=$?
+	set -e
+
+	if [[ $code -ne 0 ]]; then
+		print_error "Export failed for $target (exit $code)"
+		echo "Common causes: missing templates for this Godot build, broken preset path,"
+		echo "or first-time import still needed (open project once in the editor)."
+		FAILED=$code
+		continue
+	fi
+
+	if [[ ! -e "$PROJECT_DIR/$OUT_PATH" ]]; then
+		print_error "Export reported success but output missing: $OUT_PATH"
+		FAILED=1
+		continue
+	fi
+
+	if [[ "$target" == "linux" ]]; then
+		chmod +x "$PROJECT_DIR/$OUT_PATH"
+	fi
+
+	print_success "OK → $PROJECT_DIR/$OUT_PATH"
+done
+
+if [[ $FAILED -ne 0 ]]; then
+	exit $FAILED
 fi
 
-if [[ ! -e "$PROJECT_DIR/$OUT_PATH" ]]; then
-	print_error "Export reported success but output missing: $OUT_PATH"
-	exit 1
-fi
-
-print_success "OK → $PROJECT_DIR/$OUT_PATH"
 echo ""
 print_success "Done."
-echo "  Windows:    $PROJECT_DIR/$OUT_PATH"
+for target in "${TARGETS[@]}"; do
+	case "$target" in
+		windows) echo "  Windows:    $PROJECT_DIR/build/windows/NebulonStrike.exe" ;;
+		linux)   echo "  Linux:      $PROJECT_DIR/build/linux/NebulonStrike.x86_64" ;;
+	esac
+done
